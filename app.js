@@ -219,8 +219,15 @@
     updateMusicUI();
     showToast("音乐暂时无法加载，可以先读信，再试一次播放。");
   });
-  // Never start audio automatically after returning to WeChat or switching apps.
-  document.addEventListener("visibilitychange", () => { if (document.hidden) pauseMusic(); });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      // Suspend pending startup without losing its first visible-page retry.
+      // Successful playback and manual pause have already disabled auto-start.
+      playRequest++;
+      audio.pause();
+      updateMusicUI();
+    } else attemptAutoStart();
+  });
   window.addEventListener("pagehide", pauseMusic);
   document.addEventListener("keydown", (event) => {
     if ($("settings-layer").hidden) return;

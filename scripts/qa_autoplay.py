@@ -52,6 +52,20 @@ try:
         page.evaluate('window.dispatchEvent(new Event("pagehide")); document.dispatchEvent(new Event("WeixinJSBridgeReady"));')
         check(page.locator('#background-music').evaluate('(a) => a.paused'), 'Page exit cancels automatic retries')
         check(not errors, 'No JavaScript errors with autoplay allowed')
+        page.close()
+        page = allowed.new_page()
+        page.add_init_script('''
+          window.testInitiallyHidden = true;
+          Object.defineProperty(document, 'hidden', {configurable:true, get:()=>window.testInitiallyHidden});
+        ''')
+        page.goto(URL)
+        check(page.locator('#background-music').evaluate('(audio) => audio.paused'), 'Initially hidden page waits before starting audio')
+        page.evaluate('window.testInitiallyHidden=false; document.dispatchEvent(new Event("visibilitychange"));')
+        await_music(page)
+        check(True, 'Initially hidden page retries and plays when first shown')
+        page.locator('#music-toggle').click()
+        page.evaluate('window.testInitiallyHidden=true; document.dispatchEvent(new Event("visibilitychange")); window.testInitiallyHidden=false; document.dispatchEvent(new Event("visibilitychange"));')
+        check(page.locator('#background-music').evaluate('(audio) => audio.paused'), 'Visibility retries do not undo manual pause')
         allowed.close()
 
         blocked = p.chromium.launch(headless=True, args=['--autoplay-policy=user-gesture-required'])
