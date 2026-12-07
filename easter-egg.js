@@ -140,9 +140,7 @@
     return stop;
   }
 
-  function revealFriendship(suffixes) {
-    suffixes.forEach((suffix) => suffix.remove());
-    signature.textContent = window.LETTER_CONTENT.easterEggSignature;
+  function completeReveal() {
     document.title = document.getElementById("letter-title").textContent;
     main.classList.remove("is-exploding");
     main.dataset.easterEgg = "opened";
@@ -150,6 +148,13 @@
     button.removeAttribute("aria-busy");
     document.getElementById("easter-egg-status").textContent = "彩蛋已打开。" + signature.textContent;
     signature.focus({ preventScroll: true });
+  }
+
+  function revealFriendship(suffixes) {
+    suffixes.forEach((suffix) => suffix.remove());
+    signature.textContent = window.LETTER_CONTENT.easterEggSignature;
+    signature.dataset.signatureStage = "complete";
+    completeReveal();
   }
 
   button.addEventListener("click", () => {
@@ -161,18 +166,47 @@
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reducedMotion) { revealFriendship(suffixes); return; }
     main.dataset.easterEgg = "exploding";
+    signature.dataset.signatureStage = "waiting";
     let stopBurst;
-    let finishTimer;
-    const finish = () => {
-      if (main.dataset.easterEgg === "opened") return;
-      clearTimeout(finishTimer);
-      if (stopBurst) stopBurst();
-      revealFriendship(suffixes);
+    let titleTimer;
+    let titlesFinished = false;
+    let signatureFinished = false;
+    const finishIfReady = () => {
+      if (titlesFinished && signatureFinished) completeReveal();
     };
-    try { stopBurst = burstWords(suffixes, finish); } catch (_) { /* Reveal also works without pixel sampling. */ }
-    if (!stopBurst) { finish(); return; }
-    main.classList.add("is-exploding");
-    // Complete even if animation frames are suspended after switching apps.
-    finishTimer = setTimeout(finish, 1600);
+    const finishTitles = () => {
+      if (titlesFinished) return;
+      titlesFinished = true;
+      clearTimeout(titleTimer);
+      if (stopBurst) stopBurst();
+      suffixes.forEach((suffix) => suffix.remove());
+      document.title = document.getElementById("letter-title").textContent;
+      main.classList.remove("is-exploding");
+      if (!signatureFinished) main.dataset.easterEgg = "signing";
+      setTimeout(beginSignature, 120);
+    };
+    const finishSignature = () => {
+      signatureFinished = true;
+      finishIfReady();
+    };
+    const beginSignature = () => {
+      try {
+        if (typeof window.animateLetterSignature === "function") {
+          window.animateLetterSignature(signature, window.LETTER_CONTENT.easterEggSignature, finishSignature);
+        } else {
+          signature.textContent = window.LETTER_CONTENT.easterEggSignature;
+          finishSignature();
+        }
+      } catch (_) {
+        document.querySelectorAll(".signature-animation-layer").forEach((layer) => layer.remove());
+        signature.textContent = window.LETTER_CONTENT.easterEggSignature;
+        finishSignature();
+      }
+    };
+    try { stopBurst = burstWords(suffixes, finishTitles); } catch (_) { /* Reveal also works without pixel sampling. */ }
+    if (stopBurst) {
+      main.classList.add("is-exploding");
+      titleTimer = setTimeout(finishTitles, 1600);
+    } else finishTitles();
   });
 })();

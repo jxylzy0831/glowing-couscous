@@ -8,6 +8,6 @@
     "dev": "node scripts/serve.mjs",
     "dev:lan": "node scripts/serve.mjs --lan",
     "preview": "node scripts/serve.mjs",
-    "check": "node --check app.js && node --check easter-egg.js && node --check content.js && node --check music-config.js && node --check scripts/serve.mjs"
+    "check": "node --check app.js && node --check signature-eraser.js && node --check easter-egg.js && node --check content.js && node --check music-config.js && node --check scripts/serve.mjs"
   }
 }
