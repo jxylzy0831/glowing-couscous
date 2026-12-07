@@ -12,7 +12,7 @@ PREVIEWS.mkdir(exist_ok=True)
 parts = (ROOT / 'scripts/fixtures/letter-original.txt').read_text(encoding='utf-8').split('\n\n')
 normalize = lambda text: re.sub(r'玖玖(?:老师)*', '玖玖老师', text)
 expected_names = sum(text.count('玖玖') for text in parts)
-final_signature = '你在江阴最好的朋友mona'
+final_signature = '你在江阴最好的朋友\nmona'
 checks = []
 
 

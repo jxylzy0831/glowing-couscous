@@ -39,5 +39,5 @@ window.LETTER_CONTENT = {
     "玖玖，快去吃饭，今天也辛苦了。"
   ],
   "signature": "你的一个很爱念叨的小粉丝\nmona",
-  "easterEggSignature": "你在江阴最好的朋友mona"
+  "easterEggSignature": "你在江阴最好的朋友\nmona"
 };

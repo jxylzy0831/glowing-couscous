@@ -80,7 +80,20 @@
     signature.className = "letter-signature";
     signature.id = "letter-signature";
     signature.tabIndex = -1;
-    appendLetterText(signature, content.signature);
+    const signatureLines = content.signature.split("\n");
+    const message = document.createElement("span");
+    message.id = "signature-message";
+    message.className = "signature-message";
+    appendLetterText(message, signatureLines[0]);
+    signature.appendChild(message);
+    if (signatureLines.length > 1) {
+      signature.appendChild(document.createTextNode("\n"));
+      const author = document.createElement("span");
+      author.id = "signature-author";
+      author.className = "signature-author";
+      author.textContent = signatureLines.slice(1).join("\n");
+      signature.appendChild(author);
+    }
     signoff.appendChild(signature);
     body.appendChild(signoff);
     if (content.postscript) body.appendChild(paragraph(content.postscript, "letter-postscript"));

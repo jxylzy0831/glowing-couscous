@@ -2,7 +2,9 @@
   "use strict";
 
   window.animateLetterSignature = function (signature, replacementText, onComplete) {
-    const originalText = signature.textContent;
+    const message = signature.querySelector("#signature-message") || signature;
+    const replacementMessage = replacementText.split("\n")[0];
+    const originalText = message.textContent;
     const originalRect = signature.getBoundingClientRect();
     signature.style.minHeight = originalRect.height + "px";
     const lines = originalText.split("\n");
@@ -15,7 +17,7 @@
       fragment.appendChild(line);
       return line;
     });
-    signature.replaceChildren(fragment);
+    message.replaceChildren(fragment);
     signature.dataset.signatureStage = "erasing";
 
     const anchor = signature.getBoundingClientRect();
@@ -73,13 +75,13 @@
       if (replacement) {
         replacement.classList.remove("is-revealing");
         replacement.style.opacity = "1";
-      } else signature.textContent = replacementText;
+      } else message.textContent = replacementMessage;
       signature.dataset.signatureStage = "complete";
       onComplete();
     }
     function finishImmediately() {
       if (finished) return;
-      signature.textContent = replacementText;
+      message.textContent = replacementMessage;
       replacement = null;
       finish();
     }
@@ -90,8 +92,8 @@
       layer.remove();
       replacement = document.createElement("span");
       replacement.className = "signature-replacement is-revealing";
-      replacement.textContent = replacementText;
-      signature.replaceChildren(replacement);
+      replacement.textContent = replacementMessage;
+      message.replaceChildren(replacement);
       signature.dataset.signatureStage = "fading";
       replacement.addEventListener("animationend", (event) => {
         if (event.animationName === "signature-fade-in") finish();

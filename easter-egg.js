@@ -152,9 +152,15 @@
 
   function revealFriendship(suffixes) {
     suffixes.forEach((suffix) => suffix.remove());
-    signature.textContent = window.LETTER_CONTENT.easterEggSignature;
+    setFriendMessage();
     signature.dataset.signatureStage = "complete";
     completeReveal();
+  }
+
+  function setFriendMessage() {
+    const message = signature.querySelector("#signature-message");
+    if (message) message.textContent = window.LETTER_CONTENT.easterEggSignature.split("\n")[0];
+    else signature.textContent = window.LETTER_CONTENT.easterEggSignature;
   }
 
   button.addEventListener("click", () => {
@@ -194,12 +200,12 @@
         if (typeof window.animateLetterSignature === "function") {
           window.animateLetterSignature(signature, window.LETTER_CONTENT.easterEggSignature, finishSignature);
         } else {
-          signature.textContent = window.LETTER_CONTENT.easterEggSignature;
+          setFriendMessage();
           finishSignature();
         }
       } catch (_) {
         document.querySelectorAll(".signature-animation-layer").forEach((layer) => layer.remove());
-        signature.textContent = window.LETTER_CONTENT.easterEggSignature;
+        setFriendMessage();
         finishSignature();
       }
     };
