@@ -22,9 +22,22 @@
     context.scale(ratio, ratio);
     const particles = [];
     let visibleIndex = 0;
-
-    suffixes.forEach((suffix) => {
+    const visibleNames = suffixes.filter((suffix) => {
       const rect = suffix.getBoundingClientRect();
+      return rect.bottom > 0 && rect.top < height && rect.width > 0;
+    });
+    // Long letters may have no recipient names near their ending. In that case
+    // the clicked label dissolves, keeping the particle cue visible in place.
+    const useButton = visibleNames.length === 0;
+    const sources = useButton ? [button] : visibleNames;
+
+    sources.forEach((suffix) => {
+      let rect = suffix.getBoundingClientRect();
+      if (suffix === button) {
+        const range = document.createRange();
+        range.selectNodeContents(button);
+        rect = range.getBoundingClientRect();
+      }
       // Only the actual visible strokes dissolve; offscreen names still change.
       if (rect.bottom <= 0 || rect.top >= height || rect.width <= 0) return;
       const style = getComputedStyle(suffix);
@@ -86,6 +99,7 @@
     });
 
     if (!particles.length) return null;
+    if (useButton) button.style.visibility = "hidden";
     canvas.dataset.particleCount = String(particles.length);
     document.body.appendChild(canvas);
     let frame;
