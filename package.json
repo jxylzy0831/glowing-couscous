@@ -1,0 +1,13 @@
+{
+  "name": "a-letter-for-you",
+  "version": "1.0.0",
+  "private": true,
+  "description": "风经过时 · 带音乐的手机长信",
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/serve.mjs",
+    "dev:lan": "node scripts/serve.mjs --lan",
+    "preview": "node scripts/serve.mjs",
+    "check": "node --check app.js && node --check easter-egg.js && node --check content.js && node --check music-config.js && node --check scripts/serve.mjs"
+  }
+}

@@ -1,0 +1,9 @@
+node_modules/
+.qa/
+*.log
+__pycache__/
+*.py[cod]
+预览图/
+assets/quiet-letter.wav
+.env
+.env.*

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f2f6ef">
+  <meta name="description" content="一封给你的信。">
+  <meta name="format-detection" content="telephone=no,email=no,address=no">
+  <title>一封给你的信</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="styles.css">
+  <script src="content.js" defer></script>
+  <script src="music-config.js" defer></script>
+  <script src="app.js" defer></script>
+  <script src="easter-egg.js" defer></script>
+</head>
+<body data-theme="breeze">
+  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="m9 5 11 7-11 7z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-volume" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4zM15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></symbol>
+  </svg>
+  <main id="reader-main">
+    <header class="letter-heading" id="letter-start">
+      <h1 id="letter-title"></h1>
+    </header>
+    <article class="letter-body" id="letter-body" aria-label="信件正文"></article>
+    <div class="letter-surprise" id="letter-surprise">
+      <button id="easter-egg" class="easter-egg-button" type="button">点开最后的小彩蛋</button>
+      <span id="easter-egg-status" class="sr-only" role="status"></span>
+    </div>
+  </main>
+  <aside class="reader-controls" id="music-player" aria-label="阅读和音乐控制">
+    <button id="settings-toggle" class="floating-button settings-toggle" type="button" aria-expanded="false" aria-controls="settings-panel" aria-label="阅读设置" title="阅读设置"><span aria-hidden="true">Aa</span></button>
+    <button class="floating-button player-toggle" id="music-toggle" type="button" aria-label="音乐暂不可播放" title="播放或暂停音乐" aria-pressed="false" disabled><svg class="icon"><use href="#i-play" id="player-icon"/></svg></button>
+    <span id="music-status" class="sr-only" aria-live="polite"></span>
+  </aside>
+  <div class="settings-layer" id="settings-layer" hidden>
+    <button type="button" class="settings-backdrop" id="settings-backdrop" aria-label="关闭阅读设置"></button>
+    <section class="settings-panel" id="settings-panel" role="dialog" aria-modal="true" aria-labelledby="settings-title" tabindex="-1">
+      <div class="settings-heading"><h2 id="settings-title">阅读设置</h2><button id="settings-close" class="icon-button" type="button" aria-label="关闭阅读设置"><svg class="icon"><use href="#i-close"/></svg></button></div>
+      <div class="setting-row"><span>文字大小</span><div class="font-options" role="group" aria-label="文字大小"><button type="button" data-font="16" aria-pressed="false">小</button><button type="button" data-font="18" aria-pressed="true">标准</button><button type="button" data-font="20" aria-pressed="false">大</button><button type="button" data-font="22" aria-pressed="false">特大</button></div></div>
+      <div class="setting-row volume-row"><label for="music-volume"><svg class="icon"><use href="#i-volume"/></svg>音乐音量</label><input type="range" id="music-volume" min="0" max="100" value="35"><span id="volume-value">35%</span></div>
+      <div class="settings-track"><span>背景音乐</span><p><span id="track-title">少年维特的烦恼</span><small>杨丞琳</small></p></div>
+      <button id="read-again" class="read-again" type="button">回到信首</button>
+    </section>
+  </div>
+  <div class="toast" id="toast" role="status" hidden></div>
+  <audio id="background-music" loop preload="none" playsinline webkit-playsinline></audio>
+  <noscript><p class="noscript-message">请开启浏览器的 JavaScript 以读取完整信件。</p></noscript>
+</body>
+</html>
